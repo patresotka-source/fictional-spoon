@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личный кабинет - Система аттестации</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            min-height: 600px;
+            display: flex;
+        }
+        
+        /* Боковая панель */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px 0;
+            position: relative;
+        }
+        
+        .user-profile {
+            text-align: center;
+            padding: 0 20px 30px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            border: 3px solid white;
+        }
+        
+        .user-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .user-role {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            padding: 3px 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .nav-menu {
+            padding: 0 20px;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+        
+        .logout-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        /* Основной контент */
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        
+        .page-header {
+            margin-bottom: 30px;
+        }
+        
+        .page-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .page-subtitle {
+            color: #7f8c8d;
+        }
+        
+        /* Статистика */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid;
+            transition: transform 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-card.blue { border-color: #3498db; }
+        .stat-card.green { border-color: #2ecc71; }
+        .stat-card.orange { border-color: #f39c12; }
+        .stat-card.purple { border-color: #9b59b6; }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        /* Формы регистрации/авторизации */
+        .auth-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            position: relative;
+        }
+        
+        .auth-tab.active {
+            color: #3498db;
+            font-weight: 600;
+        }
+        
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #3498db;
+        }
+        
+        .auth-form {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .auth-form.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9, #3498db);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .social-auth {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #eee;
+        }
+        
+        .social-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .social-btn.google { border-color: #db4437; color: #db4437; }
+        .social-btn.vk { border-color: #4a76a8; color: #4a76a8; }
+        .social-btn.github { border-color: #333; color: #333; }
+        
+        /* Уведомления */
+        .notification {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.5s;
+        }
+        
+        .notification.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .notification.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .notification.warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+        
+        /* История тестов */
+        .tests-history {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-top: 30px;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .history-table th {
+            text-align: left;
+            padding: 15px;
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .history-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .history-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .status-success { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+        
+        /* Настройки профиля */
+        .profile-settings {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .avatar-upload {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .avatar-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #3498db;
+            border: 3px solid #e0e0e0;
+            overflow: hidden;
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .upload-btn {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 2px dashed #3498db;
+            border-radius: 8px;
+            color: #3498db;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-btn:hover {
+            background: #3498db;
+            color: white;
+        }
+        
+        .settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                min-height: auto;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+            
+            .nav-menu {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+            
+            .nav-item {
+                flex-direction: column;
+                text-align: center;
+                padding: 10px;
+                font-size: 0.9rem;
+            }
+            
+            .logout-btn {
+                position: static;
+                margin-top: 20px;
+            }
+            
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .social-buttons {
+                flex-direction: column;
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Страница авторизации (показывается по умолчанию) -->
+    <div class="container" id="authPage">
+        <div class="main-content">
+            <div class="page-header" style="text-align: center;">
+                <h1 class="page-title">🎓 Система электронной аттестации</h1>
+                <p class="page-subtitle">Войдите в личный кабинет для доступа к тестированию</p>
+            </div>
+            
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <button class="auth-tab active" data-tab="login">Вход</button>
+                    <button class="auth-tab" data-tab="register">Регистрация</button>
+                </div>
+                
+                <!-- Форма входа -->
+                <form class="auth-form active" id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="loginEmail" placeholder="example@mail.ru" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="loginPassword" placeholder="Введите пароль" required>
+                    </div>
+                    
+                    <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Запомнить меня</span>
+                        </label>
+                        <a href="#" id="forgotPassword" style="color: #3498db; text-decoration: none;">Забыли пароль?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Войти в систему</button>
+                    
+                    <div class="social-auth">
+                        <p>Или войдите через</p>
+                        <div class="social-buttons">
+                            <button type="button" class="social-btn google">
+                                <span>G</span>
+                                Google
+                            </button>
+                            <button type="button" class="social-btn vk">
+                                <span>VK</span>
+                                ВКонтакте
+                            </button>
+                            <button type="button" class="social-btn github">
+                                <span>GH</span>
+                                GitHub
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                
+                <!-- Форма регистрации -->
+                <form class="auth-form" id="registerForm">
+                    <div class="form-group">
+                        <label class="form-label">Фамилия Имя Отчество</label>
+                        <input type="text" class="form-control" id="fullName" placeholder="Иванов Иван Иванович" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="registerEmail" placeholder="example@mail.ru" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="registerPassword" placeholder="Не менее 8 символов" required>
+                        <small style="color: #7f8c8d; font-size: 0.9rem;">Минимум 8 символов, включая цифры и буквы</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Подтвердите пароль</label>
+                        <input type="password" class="form-control" id="confirmPassword" placeholder="Повторите пароль" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Телефон</label>
+                        <input type="tel" class="form-control" id="phone" placeholder="+7 (999) 123-45-67">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Роль</label>
+                        <select class="form-control" id="userRole">
+                            <option value="student">Студент</option>
+                            <option value="teacher">Преподаватель</option>
+                            <option value="admin">Администратор</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="agreeTerms" required style="margin-top: 3px;">
+                            <span>Я согласен с <a href="#" style="color: #3498db;">условиями использования</a> и <a href="#" style="color: #3498db;">политикой конфиденциальности</a></span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Зарегистрироваться</button>
+                </form>
+                
+                <!-- Уведомления -->
+                <div id="notificationArea"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Личный кабинет (скрыт по умолчанию) -->
+    <div class="container hidden" id="cabinetPage">
+        <div class="sidebar">
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">ИИ</div>
+                <div class="user-name" id="displayName">Иванов Иван</div>
+                <div class="user-role" id="displayRole">Студент</div>
+            </div>
+            
+            <div class="nav-menu">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>Статистика</span>
+                </a>
+                <a href="#" class="nav-item" data-page="tests">
+                    <span class="nav-icon">📝</span>
+                    <span>Мои тесты</span>
+                </a>
+                <a href="#" class="nav-item" data-page="history">
+                    <span class="nav-icon">📚</span>
+                    <span>История</span>
+                </a>
+                <a href="#" class="nav-item" data-page="achievements">
+                    <span class="nav-icon">🏆</span>
+                    <span>Достижения</span>
+                </a>
+                <a href="#" class="nav-item" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Настройки</span>
+                </a>
+            </div>
+            
+            <button class="logout-btn" id="logoutBtn">
+                <span>🚪</span>
+                <span>Выйти</span>
+            </button>
+        </div>
+        
+        <div class="main-content">
+            <!-- Дашборд -->
+            <div id="dashboardPage" class="page-content active">
+                <div class="page-header">
+                    <h1 class="page-title">Добро пожаловать, <span id="greetingName">Иван</span>!</h1>
+                    <p class="page-subtitle" id="currentDate"></p>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-value" id="completedTests">0</div>
+                        <div class="stat-label">Пройдено тестов</div>
+                    </div>
+                    
+                    <div class="stat-card green">
+                        <div class="stat-value" id="averageScore">0%</div>
+                        <div class="stat-label">Средний результат</div>
+                    </div>
+                    
+                    <div class="stat-card orange">
+                        <div class="stat-value" id="pendingTests">0</div>
+                        <div class="stat-label">Ожидают сдачи</div>
+                    </div>
+                    
+                    <div class="stat-card purple">
+                        <div class="stat-value" id="timeSpent">0ч</div>
+                        <div class="stat-label">Время обучения</div>
+                    </div>
+                </div>
+                
+                <div class="tests-history">
+                    <h3 style="margin-bottom: 20px; color: #2c3e50;">Последние тесты</h3>
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Тест</th>
+                                <th>Дата</th>
+                                <th>Результат</th>
+                                <th>Статус</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTests">
+                            <!-- Заполняется через JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="tests-history" style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 20px; color: #2c3e50;">Предстоящие тесты</h3>
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Тест</th>
+                                <th>Предмет</th>
+                                <th>Срок сдачи</th>
+                                <th>Вопросов</th>
+                                <th>Действие</th>
+                            </tr>
+                        </thead>
+                        <tbody id="upcomingTests">
+                            <!-- Заполняется через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Мои тесты -->
+            <div id="testsPage" class="page-content">
+                <div class="page-header">
+                    <h1 class="page-title">Мои тесты</h1>
+                    <p class="page-subtitle">Все доступные для прохождения тесты</p>
+                </div>
+                
+                <div id="availableTests">
+                    <!-- Тесты загружаются через JS -->
+                </div>
+            </div>
+            
+            <!-- История -->
+            <div id="historyPage" class="page-content">
+                <div class="page-header">
+                    <h1 class="page-title">История тестирования</h1>
+                    <p class="page-subtitle">Все пройденные тесты и результаты</p>
+                </div>
+                
+                <div class="tests-history">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Тест</th>
+                                <th>Дата</th>
+                                <th>Результат</th>
+                                <th>Правильно</th>
+                                <th>Время</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allTestsHistory">
+                            <!-- Заполняется через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Настройки профиля -->
+            <div id="settingsPage" class="page-content">
+                <div class="page-header">
+                    <h1 class="page-title">Настройки профиля</h1>
+                    <p class="page-subtitle">Управление личными данными и настройками</p>
+                </div>
+                
+                <div class="profile-settings">
+                    <div class="avatar-upload">
+                        <div class="avatar-preview" id="avatarPreview">
+                            <!-- Аватарка будет здесь -->
+                        </div>
+                        <div>
+                            <label class="upload-btn">
+                                <input type="file" id="avatarInput" accept="image/*" style="display: none;">
+                                📁 Загрузить фото
+                            </label>
+                            <p style="color: #7f8c8d; font-size: 0.9rem; margin-top: 10px;">JPG, PNG или GIF, макс. 2MB</p>
+                        </div>
+                    </div>
+                    
+                    <form id="profileForm">
+                        <div class="settings-grid">
+                            <div class="form-group">
+                                <label class="form-label">Фамилия</label>
+                                <input type="text" class="form-control" id="profileLastName" value="Иванов">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Имя</label>
+                                <input type="text" class="form-control" id="profileFirstName" value="Иван">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Отчество</label>
+                                <input type="text" class="form-control" id="profileMiddleName" value="Иванович">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="profileEmail" value="ivanov@example.com">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Телефон</label>
+                                <input type="tel" class="form-control" id="profilePhone" value="+7 (999) 123-45-67">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Дата рождения</label>
+                                <input type="date" class="form-control" id="profileBirthDate" value="1990-01-15">
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 30px;">
+                            <h3 style="margin-bottom: 20px; color: #2c3e50;">Смена пароля</h3>
+                            <div class="settings-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Текущий пароль</label>
+                                    <input type="password" class="form-control" id="currentPassword">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Новый пароль</label>
+                                    <input type="password" class="form-control" id="newPassword">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label">Подтвердите пароль</label>
+                                    <input type="password" class="form-control" id="confirmNewPassword">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 40px; text-align: right;">
+                            <button type="button" class="btn" style="background: #f8f9fa; color: #333; margin-right: 15px;">Отмена</button>
+                            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Система управления пользователями
+        class UserSystem {
+            constructor() {
+                this.users = JSON.parse(localStorage.getItem('users')) || [];
+                this.currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+                this.testHistory = JSON.parse(localStorage.getItem('testHistory')) || [];
+                this.upcomingTests = JSON.parse(localStorage.getItem('upcomingTests')) || this.generateUpcomingTests();
+                this.init();
+            }
+            
+            init() {
+                if (this.currentUser) {
+                    this.showCabinet();
+                } else {
+                    this.showAuth();
+                }
+                this.updateDate();
+            }
+            
+            generateUpcomingTests() {
+                return [
+                    {
+                        id: 1,
+                        name: "Тест по ПДД 2024",
+                        subject: "Правила дорожного движения",
+                        dueDate: "2024-12-15",
+                        questions: 20,
+                        time: 30
+                    },
+                    {
+                        id: 2,
+                        name: "Техника безопасности",
+                        subject: "Охрана труда",
+                        dueDate: "2024-12-20",
+                        questions: 15,
+                        time: 25
+                    },
+                    {
+                        id: 3,
+                        name: "Основы программирования",
+                        subject: "Информатика",
+                        dueDate: "2024-12-10",
+                        questions: 25,
+                        time: 45
+                    }
+                ];
+            }
+            
+            // Регистрация нового пользователя
+            register(userData) {
+                // Проверяем, существует ли пользователь
+                if (this.users.find(u => u.email === userData.email)) {
+                    return { success: false, message: "Пользователь с таким email уже существует" };
+                }
+                
+                // Проверяем пароль
+                if (userData.password !== userData.confirmPassword) {
+                    return { success: false, message: "Пароли не совпадают" };
+                }
+                
+                if (userData.password.length < 8) {
+                    return { success: false, message: "Пароль должен содержать минимум 8 символов" };
+                }
+                
+                // Создаем нового пользователя
+                const newUser = {
+                    id: Date.now(),
+                    fullName: userData.fullName,
+                    email: userData.email,
+                    password: btoa(userData.password), // Простое хеширование для демо
+                    phone: userData.phone,
+                    role: userData.role,
+                    createdAt: new Date().toISOString(),
+                    avatar: null,
+                    stats: {
+                        completedTests: 0,
+                        averageScore: 0,
+                        timeSpent: 0
+                    }
+                };
+                
+                this.users.push(newUser);
+                localStorage.setItem('users', JSON.stringify(this.users));
+                
+                return { success: true, message: "Регистрация успешна!" };
+            }
+            
+            // Авторизация
+            login(email, password) {
+                const user = this.users.find(u => u.email === email);
+                
+                if (!user) {
+                    return { success: false, message: "Пользователь не найден" };
+                }
+                
+                if (btoa(password) !== user.password) {
+                    return { success: false, message: "Неверный пароль" };
+                }
+                
+                this.currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                
+                return { success: true, message: "Вход выполнен успешно!" };
+            }
+            
+            // Выход из системы
+            logout() {
+                this.currentUser = null;
+                localStorage.removeItem('currentUser');
+                this.showAuth();
+            }
+            
+            // Обновление профиля
+            updateProfile(profileData) {
+                const userIndex = this.users.findIndex(u => u.id === this.currentUser.id);
+                
+                if (userIndex !== -1) {
+                    this.users[userIndex] = { ...this.users[userIndex], ...profileData };
+                    this.currentUser = this.users[userIndex];
+                    
+                    localStorage.setItem('users', JSON.stringify(this.users));
+                    localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+                    
+                    return { success: true, message: "Профиль обновлен" };
+                }
+                
+                return { success: false, message: "Ошибка обновления профиля" };
+            }
+            
+            // Добавление результата теста
+            addTestResult(result) {
+                this.testHistory.push({
+                    ...result,
+                    userId: this.currentUser.id,
+                    date: new Date().toISOString()
+                });
+                
+                // Обновляем статистику пользователя
+                const userIndex = this.users.findIndex(u => u.id === this.currentUser.id);
+                if (userIndex !== -1) {
+                    this.users[userIndex].stats.completedTests++;
+                    
+                    // Обновляем средний балл
+                    const userResults = this.testHistory.filter(r => r.userId === this.currentUser.id);
+                    const totalScore = userResults.reduce((sum, r) => sum + r.score, 0);
+                    this.users[userIndex].stats.averageScore = Math.round(totalScore / userResults.length);
+                    
+                    localStorage.setItem('users', JSON.stringify(this.users));
+                    this.currentUser = this.users[userIndex];
+                    localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+                }
+                
+                localStorage.setItem('testHistory', JSON.stringify(this.testHistory));
+            }
+            
+            // Показать страницу авторизации
+            showAuth() {
+                document.getElementById('authPage').classList.remove('hidden');
+                document.getElementById('cabinetPage').classList.add('hidden');
+            }
+            
+            // Показать личный кабинет
+            showCabinet() {
+                document.getElementById('authPage').classList.add('hidden');
+                document.getElementById('cabinetPage').classList.remove('hidden');
+                this.updateDashboard();
+            }
+            
+            // Обновление даты
+            updateDate() {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                document.getElementById('currentDate').textContent = now.toLocaleDateString('ru-RU', options);
+            }
+            
+            // Обновление дашборда
+            updateDashboard() {
+                if (!this.currentUser) return;
+                
+                // Обновляем данные пользователя
+                document.getElementById('userAvatar').textContent = 
+                    this.currentUser.fullName.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.getElementById('displayName').textContent = this.currentUser.fullName;
+                document.getElementById('displayRole').textContent = this.getRoleName(this.currentUser.role);
+                document.getElementById('greetingName').textContent = this.currentUser.fullName.split(' ')[1]; // Имя
+                
+                // Обновляем статистику
+                document.getElementById('completedTests').textContent = this.currentUser.stats.completedTests;
+                document.getElementById('averageScore').textContent = `${this.currentUser.stats.averageScore}%`;
+                document.getElementById('timeSpent').textContent = `${this.currentUser.stats.timeSpent}ч`;
+                
+                // Считаем ожидающие тесты
+                const pendingCount = this.upcomingTests.length;
+                document.getElementById('pendingTests').textContent = pendingCount;
+                
+                // Обновляем последние тесты
+                this.updateRecentTests();
+                
+                // Обновляем предстоящие тесты
+                this.updateUpcomingTests();
+            }
+            
+            getRoleName(role) {
+                const roles = {
+                    'student': 'Студент',
+                    'teacher': 'Преподаватель',
+                    'admin': 'Администратор'
+                };
+                return roles[role] || role;
+            }
+            
+            updateRecentTests() {
+                const recentTests = this.testHistory
+                    .filter(r => r.userId === this.currentUser.id)
+                    .slice(-5)
+                    .reverse();
+                
+                const tbody = document.getElementById('recentTests');
+                tbody.innerHTML = '';
+                
+                recentTests.forEach(test => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${test.testName}</td>
+                        <td>${new Date(test.date).toLocaleDateString('ru-RU')}</td>
+                        <td>${test.score}%</td>
+                        <td><span class="status-badge ${test.score >= 70 ? 'status-success' : 'status-failed'}">${test.score >= 70 ? 'Сдан' : 'Не сдан'}</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            updateUpcomingTests() {
+                const tbody = document.getElementById('upcomingTests');
+                tbody.innerHTML = '';
+                
+                this.upcomingTests.forEach(test => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${test.name}</strong></td>
+                        <td>${test.subject}</td>
+                        <td>${new Date(test.dueDate).toLocaleDateString('ru-RU')}</td>
+                        <td>${test.questions}</td>
+                        <td><button class="action-btn view" onclick="userSystem.startTest(${test.id})">Начать</button></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+            
+            // Начать тест
+            startTest(testId) {
+                const test = this.upcomingTests.find(t => t.id === testId);
+                if (test) {
+                    // Здесь будет логика начала теста
+                    this.showNotification(`Тест "${test.name}" начат!`, 'success');
+                    
+                    // После завершения теста
+                    setTimeout(() => {
+                        const score = Math.floor(Math.random() * 30) + 70; // Случайный результат 70-100%
+                        this.addTestResult({
+                            testName: test.name,
+                            score: score,
+                            correctAnswers: Math.floor(test.questions * score / 100),
+                            totalQuestions: test.questions,
+                            timeSpent: Math.floor(Math.random() * 20) + 10
+                        });
+                        
+                        this.updateDashboard();
+                    }, 2000);
+                }
+            }
+            
+            // Показать уведомление
+            showNotification(message, type = 'success') {
+                const notificationArea = document.getElementById('notificationArea');
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.innerHTML = `
+                    <span>${type === 'success' ? '✅' : type === 'error' ? '❌' : '⚠️'}</span>
+                    <span>${message}</span>
+                `;
+                
+                notificationArea.appendChild(notification);
+                
+                // Автоматически скрыть через 5 секунд
+                setTimeout(() => {
+                    notification.remove();
+                }, 5000);
+            }
+        }
+        
+        // Инициализация системы
+        const userSystem = new UserSystem();
+        
+        // Обработчики событий
+        document.addEventListener('DOMContentLoaded', function() {
+            // Переключение между вкладками входа и регистрации
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    
+                    // Обновляем активные вкладки
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Показываем соответствующую форму
+                    document.querySelectorAll('.auth-form').forEach(form => {
+                        form.classList.remove('active');
+                    });
+                    document.getElementById(`${tabId}Form`).classList.add('active');
+                });
+            });
+            
+            // Вход в систему
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                const result = userSystem.login(email, password);
+                
+                if (result.success) {
+                    userSystem.showNotification(result.message, 'success');
+                    setTimeout(() => {
+                        userSystem.showCabinet();
+                    }, 1000);
+                } else {
+                    userSystem.showNotification(result.message, 'error');
+                }
+            });
+            
+            // Регистрация
+            document.getElementById('registerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const userData = {
+                    fullName: document.getElementById('fullName').value,
+                    email: document.getElementById('registerEmail').value,
+                    password: document.getElementById('registerPassword').value,
+                    confirmPassword: document.getElementById('confirmPassword').value,
+                    phone: document.getElementById('phone').value,
+                    role: document.getElementById('userRole').value
+                };
+                
+                const result = userSystem.register(userData);
+                
+                if (result.success) {
+                    userSystem.showNotification(result.message, 'success');
+                    
+                    // Автоматически входим после регистрации
+                    const loginResult = userSystem.login(userData.email, userData.password);
+                    if (loginResult.success) {
+                        setTimeout(() => {
+                            userSystem.showCabinet();
+                        }, 1000);
+                    }
+                } else {
+                    userSystem.showNotification(result.message, 'error');
+                }
+            });
+            
+            // Выход из системы
+            document.getElementById('logoutBtn').addEventListener('click', function() {
+                userSystem.logout();
+            });
+            
+            // Навигация в личном кабинете
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Обновляем активные пункты меню
+                    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Показываем соответствующую страницу
+                    const pageId = this.dataset.page;
+                    document.querySelectorAll('.page-content').forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    document.getElementById(`${pageId}Page`).classList.add('active');
+                });
+            });
+            
+            // Загрузка аватарки
+            document.getElementById('avatarInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        document.getElementById('avatarPreview').innerHTML = 
+                            `<img src="${event.target.result}" alt="Аватар">`;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Сохранение профиля
+            document.getElementById('profileForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const profileData = {
+                    fullName: `${document.getElementById('profileLastName').value} ${document.getElementById('profileFirstName').value} ${document.getElementById('profileMiddleName').value}`,
+                    email: document.getElementById('profileEmail').value,
+                    phone: document.getElementById('profilePhone').value
+                };
+                
+                const result = userSystem.updateProfile(profileData);
+                userSystem.showNotification(result.message, result.success ? 'success' : 'error');
+                
+                if (result.success) {
+                    userSystem.updateDashboard();
+                }
+            });
+            
+            // Восстановление пароля
+            document.getElementById('forgotPassword').addEventListener('click', function(e) {
+                e.preventDefault();
+                const email = prompt('Введите ваш email для восстановления пароля:');
+                if (email) {
+                    userSystem.showNotification('Инструкции по восстановлению пароля отправлены на ваш email', 'success');
+                }
+            });
+            
+            // Социальные кнопки (демо)
+            document.querySelectorAll('.social-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    userSystem.showNotification('Демо: Вход через социальные сети пока не доступен', 'warning');
+                });
+            });
+            
+            // Добавляем демо-тесты в историю при первом запуске
+            if (userSystem.testHistory.length === 0 && userSystem.currentUser) {
+                // Добавляем несколько демо-тестов
+                const demoResults = [
+                    { testName: "Тест по ПДД", score: 85, correctAnswers: 17, totalQuestions: 20, timeSpent: 24 },
+                    { testName: "Техника безопасности", score: 92, correctAnswers: 23, totalQuestions: 25, timeSpent: 32 },
+                    { testName: "Основы программирования", score: 78, correctAnswers: 12, totalQuestions: 15, timeSpent: 28 }
+                ];
+                
+                demoResults.forEach(result => {
+                    userSystem.addTestResult(result);
+                });
+            }
+        });
+        
+        // Обновляем дату каждую минуту
+        setInterval(() => {
+            userSystem.updateDate();
+        }, 60000);
+    </script>
+</body>
+</html>
